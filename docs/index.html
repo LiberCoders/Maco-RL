@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#802c44">
+  <title>Maco-RL · Scaling Agent Capabilities with Mixed-Task Reinforcement Learning</title>
+  <meta name="description" content="Maco-RL scales 27B agents with mixed-task reinforcement learning, asynchronous rollouts, mixed-task updates, and Tri-Buffer Sampling. Paper, results, and method.">
+  <meta name="citation_title" content="Maco-RL: Scaling Agent Capabilities with Mixed-Task Reinforcement Learning">
+  <meta name="citation_author" content="Jiacheng Zhang">
+  <meta name="citation_author" content="Qixing Zhou">
+  <meta name="citation_author" content="Haiyang Wang">
+  <meta name="citation_author" content="Qipeng Gu">
+  <meta name="citation_author" content="Shuzhe Wu">
+  <meta name="citation_author" content="Feiyang Pan">
+  <meta name="citation_author" content="Lue Fan">
+  <meta name="citation_author" content="Dandan Tu">
+  <meta name="citation_author" content="Zhaoxiang Zhang">
+  <meta name="citation_publication_date" content="2026/11/25">
+  <meta name="citation_arxiv_id" content="2611.34703">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.34703">
+  <link rel="canonical" href="https://libercoders.github.io/Maco-RL/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://libercoders.github.io/Maco-RL/">
+  <meta property="og:title" content="Maco-RL · Scaling Agent Capabilities with Mixed-Task Reinforcement Learning">
+  <meta property="og:description" content="Mixed-task reinforcement learning for more capable 27B agents. Explore the paper, results, training method, and analysis.">
+  <link rel="icon" type="image/png" href="./assets/images/favicon.png">
+  <script src="./assets/js/theme.js"></script>
+  <link rel="stylesheet" href="./assets/css/styles.css?v=f68037f164dd">
+  <script src="./assets/js/script.js" defer></script>
+  <script src="./assets/js/charts.js" defer></script>
+  <script src="./assets/js/motion.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#top"><img src="./assets/images/favicon.png" width="32" height="32" alt="">Maco-RL</a>
+      <nav aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/LiberCoders/Maco-RL" aria-label="Maco-RL on GitHub" title="GitHub repository">
+          <svg width="23" height="23" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+        </a>
+        <div class="theme-picker" id="theme-picker" role="radiogroup" aria-label="Color theme" hidden>
+          <button class="theme-option" type="button" role="radio" data-theme-choice="system" aria-checked="true" aria-label="System theme" title="System · follow device appearance" tabindex="0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M12 17v4m-4 0h8"></path></svg>
+          </button>
+          <button class="theme-option" type="button" role="radio" data-theme-choice="light" aria-checked="false" aria-label="Light theme" title="Light" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          </button>
+          <button class="theme-option" type="button" role="radio" data-theme-choice="dark" aria-checked="false" aria-label="Dark theme" title="Dark" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="paper-title">
+      <div class="hero-brand">
+        <img class="brand-banner" src="./assets/images/README_headers.png" alt="Maco-RL — More than Another Coder" fetchpriority="high" width="2296" height="635">
+      </div>
+      <h1 id="paper-title">Maco-RL: Scaling Agent Capabilities with<br class="desktop-break"> <span>Mixed-Task Reinforcement Learning</span></h1>
+      <p class="authors">Jiacheng Zhang<sup>1,2,*</sup> · Qixing Zhou<sup>1,2,*</sup> · Haiyang Wang<sup>2,†</sup> · Qipeng Gu<sup>2</sup> · Shuzhe Wu<sup>2</sup><br>
+Feiyang Pan<sup>2</sup> · Lue Fan<sup>1,†</sup> · Dandan Tu<sup>2,†</sup> · Zhaoxiang Zhang<sup>1,†</sup></p>
+      <p class="affiliations"><span><sup>1</sup> Institute of Automation, Chinese Academy of Sciences</span><span><sup>2</sup> Huawei Technologies Co., Ltd</span></p>
+      <p class="contributions"><sup>*</sup> Equal contribution <span aria-hidden="true">·</span> <sup>†</sup> Corresponding authors</p>
+      <div class="resource-links">
+        <a class="button primary" href="https://arxiv.org/abs/2611.34703">arxiv</a>
+        <a class="button" href="./downloads/Maco-RL.pdf">PDF</a>
+        <a class="button" href="https://github.com/LiberCoders/Maco-RL">GitHub</a>
+        <a class="button" href="#citation">Cite this work</a>
+      </div>
+
+    </section>
+
+    <section class="news wrap" aria-labelledby="news-title">
+      <h2 id="news-title">Latest update</h2>
+      <time datetime="2026-11-25">Nov 25, 2026</time>
+      <p>Our preprint (v1) was submitted to arXiv. <a href="https://arxiv.org/abs/2611.34703">arxiv</a>.</p>
+    </section>
+
+    <section class="section wrap" id="overview" aria-labelledby="overview-title">
+      <div class="section-heading">
+        <p class="eyebrow">Overview</p>
+        <h2 id="overview-title">One policy learns across an expanding task set.</h2>
+        <p class="lead">Maco-RL directly trains a shared 27B policy across code repair, terminal operations, office tasks, and feature development. Asynchronous rollouts, mixed-task updates, and Tri-Buffer Sampling support stable joint learning and continual expansion. Qwen3.5-27B improves from <strong>43.6 to 60.1 Overall</strong> across two stages; a separate four-task run improves Qwen3.8-27B from <strong>61.4 to 67.0</strong>. Mixed-task training also reaches higher mean Pass@1 than three independent specialists at comparable compute cost.</p>
+      </div>
+      <figure class="interactive-overview" id="interactive-overview" aria-label="Interactive performance and training efficiency charts">
+  <div class="overview-charts">
+    <section class="chart-panel performance-panel" aria-labelledby="performance-panel-title">
+      <div class="chart-panel-heading"><h3 id="performance-panel-title">Performance vs. model size</h3><span class="chart-count">17 models</span></div>
+      <div class="chart-canvas"><svg class="scatter-svg" viewBox="0 0 680 490" role="group" aria-labelledby="scatter-title scatter-description"><title id="scatter-title">Performance versus model size</title><desc id="scatter-description">Performance and model size for seventeen models. Hover, tap, or focus each model icon to inspect its benchmark results. The burgundy 27B frame groups three Qwen baselines and two Maco-RL models. Qwen3.8 is directly below Maco-RL-3.8. The gray dashed frontier connects Qwen3.6-35B-A3B, Qwen3.8-27B, and Claude-Opus-5.</desc><rect x="569" y="50" width="61" height="360" rx="5" class="unknown-band"></rect><text x="62.000" y="25.000" class="axis-title" text-anchor="start">Overall (%)</text><line x1="62.000" y1="410.000" x2="630.000" y2="410.000" class="chart-grid"></line><text x="48.000" y="415.000" class="axis-label" text-anchor="end">10</text><line x1="62.000" y1="358.571" x2="630.000" y2="358.571" class="chart-grid"></line><text x="48.000" y="363.571" class="axis-label" text-anchor="end">20</text><line x1="62.000" y1="307.143" x2="630.000" y2="307.143" class="chart-grid"></line><text x="48.000" y="312.143" class="axis-label" text-anchor="end">30</text><line x1="62.000" y1="255.714" x2="630.000" y2="255.714" class="chart-grid"></line><text x="48.000" y="260.714" class="axis-label" text-anchor="end">40</text><line x1="62.000" y1="204.286" x2="630.000" y2="204.286" class="chart-grid"></line><text x="48.000" y="209.286" class="axis-label" text-anchor="end">50</text><line x1="62.000" y1="152.857" x2="630.000" y2="152.857" class="chart-grid"></line><text x="48.000" y="157.857" class="axis-label" text-anchor="end">60</text><line x1="62.000" y1="101.429" x2="630.000" y2="101.429" class="chart-grid"></line><text x="48.000" y="106.429" class="axis-label" text-anchor="end">70</text><line x1="62.000" y1="50.000" x2="630.000" y2="50.000" class="chart-grid"></line><text x="48.000" y="55.000" class="axis-label" text-anchor="end">80</text><text x="85.876" y="438.000" class="axis-label" text-anchor="middle">10B</text><text x="201.099" y="438.000" class="axis-label" text-anchor="middle">27B</text><text x="371.053" y="438.000" class="axis-label" text-anchor="middle">128B</text><text x="445.948" y="438.000" class="axis-label" text-anchor="middle">256B</text><text x="532.365" y="438.000" class="axis-label" text-anchor="middle">1T</text><text x="600.337" y="438.000" class="axis-label" text-anchor="middle">?</text><line x1="62.000" y1="410.000" x2="630.000" y2="410.000" class="chart-axis"></line><line x1="62.000" y1="50.000" x2="62.000" y2="410.000" class="chart-axis"></line><text x="346.000" y="471.000" class="axis-title" text-anchor="middle">Model size · √(total × active) for MoE</text><g class="parameter-group" aria-hidden="true"><rect class="parameter-group-box" x="106" y="87.857" width="95" height="173.343" rx="10"></rect><rect class="parameter-group-badge" x="129.5" y="77.857" width="48" height="21" rx="10.5"></rect><text x="153.500" y="92.857" class="parameter-group-label" text-anchor="middle">27B</text></g><path id="performance-frontier" class="frontier-line" d="M88.706,243.053 L178.055,145.657 L600.337,90.629" aria-hidden="true"></path><line x1="520.000" y1="20.000" x2="551.000" y2="20.000" class="frontier-line"></line><text x="562.000" y="25.000" class="frontier-label" text-anchor="start">Frontier</text><g class="model-point" data-model="qwen35_27" transform="translate(129.085 237.2)" role="button" tabindex="0" aria-label="Qwen3.5-27B, Overall 43.6%. Inspect benchmark scores."><circle class="point-hit" r="14"></circle><circle class="point-disc" r="12"></circle><image href="./assets/images/models/qwen.png" x="-10.0" y="-10.0" width="20" height="20" aria-hidden="true"></image></g><g class="model-point" data-model="qwen36_27" transform="translate(178.055 205.314)" role="button" tabindex="0" aria-label="Qwen3.6-27B, Overall 49.8%. Inspect benchmark scores."><circle class="point-hit" r="14"></circle><circle class="point-disc" r="12"></circle><image href="./assets/images/models/qwen.png" x="-10.0" y="-10.0" width="20" height="20" aria-hidden="true"></image></g><g class="model-point" data-model="qwen38_27" transform="translate(178.055 145.657)" role="button" tabindex="0" aria-label="Qwen3.8-27B, Overall 61.4%. Inspect benchmark scores."><circle class="point-hit" r="14"></circle><circle class="point-disc" r="12"></circle><image href="./assets/images/models/qwen.png" x="-10.0" y="-10.0" width="20" height="20" aria-hidden="true"></image></g><g class="model-point ours" data-model="qwen35_rl_mix" transform="translate(129.085 152.343)" role="button" tabindex="0" aria-label="Maco-RL-3.5, Overall 60.1%. Inspect benchmark scores."><circle class="point-hit" r="14"></circle><circle class="point-disc" r="13"></circle><image href="./assets/images/models/maco.png" x="-10.0" y="-10.0" width="20" height="20" aria-hidden="true"></image></g><g class="model-point ours" data-model="qwen38_rl_mix" transform="translate(178.055 116.857)" role="button" tabindex="0" aria-label="Maco-RL-3.8, Overall 67.0%. Inspect benchmark scores."><circle class="point-hit" r="14"></circle><circle class="point-disc" r="13"></circle><image href="./assets/images/models/maco.png" x="-10.0" y="-10.0" width="20" height="20" aria-hidden="true"></image></g><g class="model-point" data-model="gpt56_sol" transform="translate(600.337 138.457)" role="button" tabindex="0" aria-label="GPT-5.6-Sol (medium), Overall 62.8%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/openai.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="claude_opus5" transform="translate(600.337 90.629)" role="button" tabindex="0" aria-label="Claude-Opus-5 (high), Overall 72.1%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/anthropic.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="deepseek_v4_pro" transform="translate(451.631 127.143)" role="button" tabindex="0" aria-label="DeepSeek-V4-Pro (high), Overall 65.0%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/deepseek.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="glm53" transform="translate(403.299 130.229)" role="button" tabindex="0" aria-label="GLM-5.3 (max), Overall 64.4%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/glm.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="kimi_k3" transform="translate(493.242 168.8)" role="button" tabindex="0" aria-label="Kimi-K3 (max), Overall 56.9%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/kimi.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="kimi_k26" transform="translate(407.219 236.048)" role="button" tabindex="0" aria-label="Kimi-K2.6, Overall 43.8%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/kimi.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="minimax_m27" transform="translate(263.817 235.421)" role="button" tabindex="0" aria-label="MiniMax-M2.7, Overall 43.9%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/minimax.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="qwen35_397_a17" transform="translate(322.623 215.312)" role="button" tabindex="0" aria-label="Qwen3.5-397B-A17B, Overall 47.9%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/qwen.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="nemotron3_super" transform="translate(238.271 334.626)" role="button" tabindex="0" aria-label="NVIDIA-Nemotron-3-Super (120B), Overall 24.7%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/nvidia.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="gemma4_26_a4_it" transform="translate(83.363 332.466)" role="button" tabindex="0" aria-label="Gemma-4-26B-A4B-IT, Overall 25.1%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/google.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="qwen36_35_a3" transform="translate(88.706 243.053)" role="button" tabindex="0" aria-label="Qwen3.6-35B-A3B, Overall 42.5%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/qwen.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><g class="model-point" data-model="qwen35_122_a10" transform="translate(229.217 233.219)" role="button" tabindex="0" aria-label="Qwen3.5-122B-A10B, Overall 44.4%. Inspect benchmark scores."><circle class="point-hit" r="20"></circle><circle class="point-disc" r="15"></circle><image href="./assets/images/models/qwen.png" x="-12.0" y="-12.0" width="24" height="24" aria-hidden="true"></image></g><path class="model-label-leader" d="M142.085,152.343 L156,177.343 L209,177.343" aria-hidden="true"></path><text x="215.000" y="182.343" class="model-label" text-anchor="start">Maco-RL-3.5</text><path class="model-label-leader" d="M191.055,116.857 L202,105.857 L209,105.857" aria-hidden="true"></path><text x="215.000" y="110.857" class="model-label" text-anchor="start">Maco-RL-3.8</text></svg></div>
+      <div class="model-picker"><label for="model-picker">Inspect a model</label><select id="model-picker"><option value="">Choose a model…</option><option value="qwen35_rl_mix">Maco-RL-3.5</option><option value="qwen38_rl_mix">Maco-RL-3.8</option><option value="claude_opus5">Claude-Opus-5 (high)</option><option value="deepseek_v4_pro">DeepSeek-V4-Pro (high)</option><option value="glm53">GLM-5.3 (max)</option><option value="gpt56_sol">GPT-5.6-Sol (medium)</option><option value="gemma4_26_a4_it">Gemma-4-26B-A4B-IT</option><option value="kimi_k26">Kimi-K2.6</option><option value="kimi_k3">Kimi-K3 (max)</option><option value="minimax_m27">MiniMax-M2.7</option><option value="nemotron3_super">NVIDIA-Nemotron-3-Super (120B)</option><option value="qwen35_122_a10">Qwen3.5-122B-A10B</option><option value="qwen35_27">Qwen3.5-27B</option><option value="qwen35_397_a17">Qwen3.5-397B-A17B</option><option value="qwen36_27">Qwen3.6-27B</option><option value="qwen36_35_a3">Qwen3.6-35B-A3B</option><option value="qwen38_27">Qwen3.8-27B</option></select></div>
+    </section>
+    <section class="chart-panel efficiency-panel" aria-labelledby="efficiency-panel-title">
+      <div class="chart-panel-heading"><h3 id="efficiency-panel-title">Training efficiency</h3><span class="chart-gain">+4.14 pp</span></div>
+      <div class="chart-canvas"><svg class="efficiency-svg" viewBox="0 0 430 490" role="group" aria-labelledby="efficiency-chart-title efficiency-chart-description"><title id="efficiency-chart-title">Mixed-task and single-task training efficiency</title><desc id="efficiency-chart-description">Seven mixed-training checkpoints and four single-task checkpoints. Inspect the recorded points for their scores and update counts.</desc><text x="50.000" y="25.000" class="axis-title" text-anchor="start">Mean Pass@1 (%)</text><line x1="50.000" y1="377.273" x2="384.000" y2="377.273" class="chart-grid"></line><text x="38.000" y="382.273" class="axis-label" text-anchor="end">60</text><line x1="50.000" y1="311.818" x2="384.000" y2="311.818" class="chart-grid"></line><text x="38.000" y="316.818" class="axis-label" text-anchor="end">62</text><line x1="50.000" y1="246.364" x2="384.000" y2="246.364" class="chart-grid"></line><text x="38.000" y="251.364" class="axis-label" text-anchor="end">64</text><line x1="50.000" y1="180.909" x2="384.000" y2="180.909" class="chart-grid"></line><text x="38.000" y="185.909" class="axis-label" text-anchor="end">66</text><line x1="50.000" y1="115.455" x2="384.000" y2="115.455" class="chart-grid"></line><text x="38.000" y="120.455" class="axis-label" text-anchor="end">68</text><line x1="50.000" y1="50.000" x2="384.000" y2="50.000" class="chart-grid"></line><text x="38.000" y="55.000" class="axis-label" text-anchor="end">70</text><line x1="50.000" y1="50.000" x2="50.000" y2="410.000" class="chart-grid chart-grid-vertical"></line><text x="50.000" y="438.000" class="axis-label" text-anchor="middle">0</text><line x1="161.333" y1="50.000" x2="161.333" y2="410.000" class="chart-grid chart-grid-vertical"></line><text x="161.333" y="438.000" class="axis-label" text-anchor="middle">60</text><line x1="272.667" y1="50.000" x2="272.667" y2="410.000" class="chart-grid chart-grid-vertical"></line><text x="272.667" y="438.000" class="axis-label" text-anchor="middle">120</text><line x1="384.000" y1="50.000" x2="384.000" y2="410.000" class="chart-grid chart-grid-vertical"></line><text x="384.000" y="438.000" class="axis-label" text-anchor="middle">180</text><line x1="50.000" y1="410.000" x2="384.000" y2="410.000" class="chart-axis"></line><line x1="50.000" y1="50.000" x2="50.000" y2="410.000" class="chart-axis"></line><text x="217.000" y="471.000" class="axis-title" text-anchor="middle">Total optimizer updates</text><rect class="curve-hit-area" x="42" y="42" width="350" height="376" fill="none" pointer-events="all"></rect><path class="curve-line mixed" d="M50.000,374.554 L105.667,374.554 L161.333,315.128 L217.000,290.561 L272.667,228.995 L328.333,133.458 L384.000,101.975"></path><g class="curve-point mixed" data-series="mixed" data-updates="0" transform="translate(50.000 374.554)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 0 updates, 60.08% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="30" transform="translate(105.667 374.554)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 30 updates, 60.08% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="60" transform="translate(161.333 315.128)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 60 updates, 61.90% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="90" transform="translate(217.000 290.561)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 90 updates, 62.65% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="120" transform="translate(272.667 228.995)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 120 updates, 64.53% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="150" transform="translate(328.333 133.458)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 150 updates, 67.45% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point mixed" data-series="mixed" data-updates="180" transform="translate(384.000 101.975)" tabindex="0" role="button" aria-label="Maco-RL-3.5, 180 updates, 68.41% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><path class="curve-line single" d="M50.000,388.108 L161.333,344.471 L272.667,278.355 L384.000,237.312"></path><g class="curve-point single" data-series="single_equal_allocation" data-updates="0" transform="translate(50.000 388.108)" tabindex="0" role="button" aria-label="Single-task RL, 0 updates, 59.67% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point single" data-series="single_equal_allocation" data-updates="60" transform="translate(161.333 344.471)" tabindex="0" role="button" aria-label="Single-task RL, 60 updates, 61.00% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point single" data-series="single_equal_allocation" data-updates="120" transform="translate(272.667 278.355)" tabindex="0" role="button" aria-label="Single-task RL, 120 updates, 63.02% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><g class="curve-point single" data-series="single_equal_allocation" data-updates="180" transform="translate(384.000 237.312)" tabindex="0" role="button" aria-label="Single-task RL, 180 updates, 64.28% mean Pass@1."><circle class="point-hit" r="15"></circle><circle class="curve-dot" r="4.5"></circle></g><line id="curve-crosshair" class="chart-crosshair" x1="50" x2="50" y1="50" y2="410" visibility="hidden"></line></svg></div>
+      <div class="chart-legend"><span><i class="legend-line mixed" aria-hidden="true"></i>Maco-RL-3.5</span><span><i class="legend-line single" aria-hidden="true"></i>Single-task RL</span></div>
+    </section>
+  </div>
+  <p class="chart-hint">Click to pin and compare.</p>
+  <figcaption>Model performance and training efficiency. Overall averages five benchmark metrics; “?” marks models with unspecified parameter counts. Specialist updates are summed across three tasks. The curves show seven mixed-training checkpoints and four specialist checkpoints.</figcaption>
+  <noscript><p>Enable JavaScript for interactive score cards. Benchmark results remain available in the table below.</p></noscript>
+</figure>
+<div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+<div class="chart-tooltip" id="chart-comparison-tooltip" role="tooltip" hidden></div>
+<script id="overview-data" type="application/json">{"models":[{"id":"qwen35_27","name":"Qwen3.5-27B","brand":"qwen","metrics":[60.2,12.0,40.5,67.4,3.0,37.9],"overall":43.6,"displayName":"Qwen3.5-27B","source":"Benchmark evaluation results","ours":false,"totalB":27,"activeB":null,"x":129.085,"y":237.2,"sourceImage":"ppt/media/image2.png","displayX":129.085,"displayY":237.2,"radius":12,"iconSize":20,"hitRadius":14},{"id":"qwen36_27","name":"Qwen3.6-27B","brand":"qwen","metrics":[68.3,14.2,56.2,71.2,4.0,39.0],"overall":49.8,"displayName":"Qwen3.6-27B","source":"Benchmark evaluation results","ours":false,"totalB":27,"activeB":null,"x":178.055,"y":205.314,"sourceImage":"ppt/media/image2.png","displayX":178.055,"displayY":205.314,"radius":12,"iconSize":20,"hitRadius":14},{"id":"qwen38_27","name":"Qwen3.8-27B","brand":"qwen","metrics":[71.4,46.0,68.9,70.2,9.0,50.3],"overall":61.4,"displayName":"Qwen3.8-27B","source":"Benchmark evaluation results","ours":false,"totalB":27,"activeB":null,"x":178.055,"y":145.657,"sourceImage":"ppt/media/image2.png","displayX":178.055,"displayY":145.657,"radius":12,"iconSize":20,"hitRadius":14},{"id":"qwen35_rl_mix","name":"Maco-RL-3.5 (S2)","brand":"maco","metrics":[73.3,64.6,54.3,68.6,6.0,39.9],"overall":60.1,"displayName":"Maco-RL-3.5","source":"Benchmark evaluation results","ours":true,"totalB":27,"activeB":null,"x":129.085,"y":152.343,"sourceImage":"ppt/media/image4.png","displayX":129.085,"displayY":152.343,"radius":13,"iconSize":20,"hitRadius":14},{"id":"qwen38_rl_mix","name":"Maco-RL-3.8","brand":"maco","metrics":[74.5,55.2,72.3,79.0,12.0,54.2],"overall":67.0,"displayName":"Maco-RL-3.8","source":"Benchmark evaluation results","ours":true,"totalB":27,"activeB":null,"x":178.055,"y":116.857,"sourceImage":"ppt/media/image4.png","displayX":178.055,"displayY":116.857,"radius":13,"iconSize":20,"hitRadius":14},{"id":"gpt56_sol","name":"GPT-5.6-Sol (medium)","brand":"openai","metrics":[60.3,21.3,86.1,96.2,12.0,49.8],"overall":62.8,"displayName":"GPT-5.6-Sol (medium)","source":"Benchmark evaluation results","ours":false,"totalB":null,"activeB":null,"x":600.337,"y":138.457,"sourceImage":"ppt/media/image5.png","note":"Terminal-Bench: Artificial Analysis. SWE-bench: Vals AI. Other benchmark scores are from our evaluations.","displayX":600.337,"displayY":138.457,"radius":15,"iconSize":24,"hitRadius":20},{"id":"claude_opus5","name":"Claude-Opus-5 (high)","brand":"anthropic","metrics":[73.9,34.7,87.6,97.0,40.0,67.2],"overall":72.1,"displayName":"Claude-Opus-5 (high)","source":"Benchmark evaluation results","ours":false,"totalB":null,"activeB":null,"x":600.337,"y":90.629,"sourceImage":"ppt/media/image7.png","note":"Terminal-Bench: Artificial Analysis. SWE-bench: Vals AI. Other benchmark scores are from our evaluations.","displayX":600.337,"displayY":90.629,"radius":15,"iconSize":24,"hitRadius":20},{"id":"deepseek_v4_pro","name":"DeepSeek-V4-Pro (high)","brand":"deepseek","metrics":[67.7,43.3,78.7,96.4,11.0,38.9],"overall":65.0,"displayName":"DeepSeek-V4-Pro (high)","source":"Benchmark evaluation results","ours":false,"totalB":null,"activeB":null,"x":451.631,"y":127.143,"sourceImage":"ppt/media/image9.png","note":"Terminal-Bench: Artificial Analysis. SWE-bench: Vals AI. Other benchmark scores are from our evaluations.","displayX":451.631,"displayY":127.143,"radius":15,"iconSize":24,"hitRadius":20},{"id":"glm53","name":"GLM-5.3 (max)","brand":"glm","metrics":[66.5,30.0,83.9,95.4,12.0,46.3],"overall":64.4,"displayName":"GLM-5.3 (max)","source":"Benchmark evaluation results","ours":false,"totalB":null,"activeB":null,"x":403.299,"y":130.229,"sourceImage":"ppt/media/image11.png","note":"Terminal-Bench: Artificial Analysis. SWE-bench: Vals AI. Other benchmark scores are from our evaluations.","displayX":403.299,"displayY":130.229,"radius":15,"iconSize":24,"hitRadius":20},{"id":"kimi_k3","name":"Kimi-K3 (max)","brand":"kimi","metrics":[55.3,28.0,85.0,93.4,7.0,22.9],"overall":56.9,"displayName":"Kimi-K3 (max)","source":"Benchmark evaluation results","ours":false,"totalB":null,"activeB":null,"x":493.242,"y":168.8,"sourceImage":"ppt/media/image13.png","note":"Terminal-Bench: Artificial Analysis. SWE-bench: Vals AI. Other benchmark scores are from our evaluations.","displayX":493.242,"displayY":168.8,"radius":15,"iconSize":24,"hitRadius":20},{"id":"kimi_k26","name":"Kimi-K2.6","brand":"kimi","metrics":[61.5,6.5,65.92,76.2,3.0,9.0],"overall":43.824,"displayName":"Kimi-K2.6","source":"Supplementary figure data","ours":false,"totalB":null,"activeB":null,"x":407.219,"y":236.048,"sourceImage":"ppt/media/image13.png","displayX":407.219,"displayY":236.048,"radius":15,"iconSize":24,"hitRadius":20},{"id":"minimax_m27","name":"MiniMax-M2.7","brand":"minimax","metrics":[49.7,3.5,55.43,73.8,5.0,37.3],"overall":43.946000000000005,"displayName":"MiniMax-M2.7","source":"Supplementary figure data","ours":false,"totalB":null,"activeB":null,"x":263.817,"y":235.421,"sourceImage":"ppt/media/image15.png","displayX":263.817,"displayY":235.421,"radius":15,"iconSize":24,"hitRadius":20},{"id":"qwen35_397_a17","name":"Qwen3.5-397B-A17B","brand":"qwen","metrics":[57.8,14.67,51.31,76.4,4.0,39.1],"overall":47.856,"displayName":"Qwen3.5-397B-A17B","source":"Supplementary figure data","ours":false,"totalB":397,"activeB":17,"x":322.623,"y":215.312,"sourceImage":"ppt/media/image2.png","note":"SWE-bench source in the supplementary data: qwen hf.","displayX":322.623,"displayY":215.312,"radius":15,"iconSize":24,"hitRadius":20},{"id":"nemotron3_super","name":"NVIDIA-Nemotron-3-Super (120B)","brand":"nvidia","metrics":[6.8,2.9,38.58,60.5,1.0,14.5],"overall":24.656,"displayName":"NVIDIA-Nemotron-3-Super (120B)","source":"Supplementary figure data","ours":false,"totalB":120,"activeB":12,"x":238.271,"y":334.626,"sourceImage":"ppt/media/image17.png","note":"SWE-bench source in the supplementary data: nvidia.","displayX":238.271,"displayY":334.626,"radius":15,"iconSize":24,"hitRadius":20},{"id":"gemma4_26_a4_it","name":"Gemma-4-26B-A4B-IT","brand":"google","metrics":[44.7,5.33,38.95,17.4,3.0,19.0],"overall":25.076,"displayName":"Gemma-4-26B-A4B-IT","source":"Supplementary figure data","ours":false,"totalB":26,"activeB":4,"x":83.363,"y":332.466,"sourceImage":"ppt/media/image19.png","note":"SWE-bench source in the supplementary data: qwen hf.","displayX":83.363,"displayY":332.466,"radius":15,"iconSize":24,"hitRadius":20},{"id":"qwen36_35_a3","name":"Qwen3.6-35B-A3B","brand":"qwen","metrics":[53.4,8.67,44.94,73.4,2.0,31.9],"overall":42.462,"displayName":"Qwen3.6-35B-A3B","source":"Supplementary figure data","ours":false,"totalB":35,"activeB":3,"x":88.706,"y":243.053,"sourceImage":"ppt/media/image2.png","note":"SWE-bench source in the supplementary data: qwen hf.","displayX":88.706,"displayY":243.053,"radius":15,"iconSize":24,"hitRadius":20},{"id":"qwen35_122_a10","name":"Qwen3.5-122B-A10B","brand":"qwen","metrics":[51.6,12.7,47.57,72.0,5.0,38.0],"overall":44.374,"displayName":"Qwen3.5-122B-A10B","source":"Supplementary figure data","ours":false,"totalB":122,"activeB":10,"x":229.217,"y":233.219,"sourceImage":"ppt/media/image2.png","note":"SWE-bench source in the supplementary data: qwen hf.","displayX":229.217,"displayY":233.219,"radius":15,"iconSize":24,"hitRadius":20}],"curves":{"mixed":[{"allocatedStep":0,"updates":0,"score":60.08307797071842},{"allocatedStep":10,"updates":30,"score":60.08307797071842},{"allocatedStep":20,"updates":60,"score":61.89887640449438},{"allocatedStep":30,"updates":90,"score":62.649528997843596},{"allocatedStep":40,"updates":120,"score":64.53070026103734},{"allocatedStep":50,"updates":150,"score":67.44989218022926},{"allocatedStep":60,"updates":180,"score":68.41187152423107}],"single_equal_allocation":[{"allocatedStep":0,"updates":0,"score":59.668936556577},{"allocatedStep":10,"updates":60,"score":61.00226988991034},{"allocatedStep":20,"updates":120,"score":63.02247191011236},{"allocatedStep":30,"updates":180,"score":64.27658608557483}]},"metricLabels":["Claw-Eval · Pass³","Claw-Anything · Pass@1","Terminal-Bench 2.1 · Pass@1","SWE-bench Verified · Pass@1","FeatureBench 1.1 · Resolved","FeatureBench 1.1 · Tests Passed"],"frontierModelIds":["qwen36_35_a3","qwen38_27","claude_opus5"],"parameterGroup":{"modelIds":["qwen35_27","qwen36_27","qwen38_27","qwen35_rl_mix","qwen38_rl_mix"],"x":106,"y":87.857,"width":95,"height":173.343,"label":"27B"},"xDomain":{"min":0,"max":180},"curveBounds":{"left":50,"right":384,"top":50,"bottom":410,"minY":59,"maxY":70,"viewBoxWidth":430,"viewBoxHeight":490},"metadata":{"scoreSources":["Benchmark evaluation results","Author supplementary figure data"],"layoutSource":"Author performance and efficiency slide","clawEvalTaskCount":161,"overall":"Equal-weight mean of Claw-Eval Pass³, Claw-Anything Pass@1, Terminal-Bench Pass@1, SWE-bench Pass@1, and FeatureBench Tests Passed."}}</script>
+
+    </section>
+
+    <section class="section section-tinted" id="results" aria-labelledby="results-title">
+      <div class="wrap" data-reveal>
+        <div class="section-heading">
+          <p class="eyebrow">Results</p>
+          <h2 id="results-title">Continual gains across five benchmarks.</h2>
+          <p class="lead">Qwen3.5-27B improves from <strong>43.6 to 54.2</strong> Overall in Stage 1 and reaches <strong>60.1</strong> after task expansion in Stage 2. A separate four-task run brings Qwen3.8-27B from <strong>61.4 to 67.0</strong>.</p>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Main benchmark results, scroll horizontally on narrow screens">
+          <table class="results-table">
+<caption>Model performance comparison</caption>
+<thead><tr><th scope="col">Model</th>
+<th scope="col">Claw-Eval<br>Pass³</th>
+<th scope="col">Claw-Anything<br>Pass@1</th>
+<th scope="col">Terminal-Bench 2.1<br>Pass@1</th>
+<th scope="col">SWE-bench Verified<br>Pass@1</th>
+<th scope="col">FeatureBench 1.1<br>Resolved</th>
+<th scope="col">FeatureBench 1.1<br>Tests Passed</th>
+<th scope="col">Overall</th>
+</tr></thead>
+<tbody>
+<tr class="group-heading"><th scope="rowgroup" colspan="8">Frontier models</th></tr>
+<tr><th scope="row">Claude-Opus-5 (high)</th>
+<td>73.9</td>
+<td>34.7</td>
+<td>87.6<sup>†</sup></td>
+<td>97.0<sup>‡</sup></td>
+<td>40.0</td>
+<td>67.2</td>
+<td class="overall">72.1</td>
+</tr>
+<tr><th scope="row">DeepSeek-V4-Pro (high)</th>
+<td>67.7</td>
+<td>43.3</td>
+<td>78.7<sup>†</sup></td>
+<td>96.4<sup>‡</sup></td>
+<td>11.0</td>
+<td>38.9</td>
+<td class="overall">65.0</td>
+</tr>
+<tr><th scope="row">GLM-5.3 (max)</th>
+<td>66.5</td>
+<td>30.0</td>
+<td>83.9<sup>†</sup></td>
+<td>95.4<sup>‡</sup></td>
+<td>12.0</td>
+<td>46.3</td>
+<td class="overall">64.4</td>
+</tr>
+<tr><th scope="row">GPT-5.6-Sol (medium)</th>
+<td>60.3</td>
+<td>21.3</td>
+<td>86.1<sup>†</sup></td>
+<td>96.2<sup>‡</sup></td>
+<td>12.0</td>
+<td>49.8</td>
+<td class="overall">62.8</td>
+</tr>
+<tr><th scope="row">Kimi-K3 (max)</th>
+<td>55.3</td>
+<td>28.0</td>
+<td>85.0<sup>†</sup></td>
+<td>93.4<sup>‡</sup></td>
+<td>7.0</td>
+<td>22.9</td>
+<td class="overall">56.9</td>
+</tr>
+</tbody>
+<tbody>
+<tr class="group-heading"><th scope="rowgroup" colspan="8">Baseline models</th></tr>
+<tr><th scope="row">Qwen3.5-27B</th>
+<td>60.2</td>
+<td>12.0</td>
+<td>40.5</td>
+<td>67.4</td>
+<td>3.0</td>
+<td>37.9</td>
+<td class="overall">43.6</td>
+</tr>
+<tr><th scope="row">Qwen3.6-27B</th>
+<td>68.3</td>
+<td>14.2</td>
+<td>56.2</td>
+<td>71.2</td>
+<td>4.0</td>
+<td>39.0</td>
+<td class="overall">49.8</td>
+</tr>
+<tr><th scope="row">Qwen3.8-27B</th>
+<td>71.4</td>
+<td>46.0</td>
+<td>68.9</td>
+<td>70.2</td>
+<td>9.0</td>
+<td>50.3</td>
+<td class="overall">61.4</td>
+</tr>
+</tbody>
+<tbody>
+<tr class="group-heading"><th scope="rowgroup" colspan="8">Maco-RL (ours)</th></tr>
+<tr class="trained"><th scope="row">Maco-RL-3.5 (S1)</th>
+<td>71.4</td>
+<td>51.3</td>
+<td>52.4</td>
+<td>67.0</td>
+<td>6.0</td>
+<td>28.6</td>
+<td class="overall">54.2</td>
+</tr>
+<tr class="trained"><th scope="row">Maco-RL-3.5 (S2)</th>
+<td>73.3</td>
+<td>64.6</td>
+<td>54.3</td>
+<td>68.6</td>
+<td>6.0</td>
+<td>39.9</td>
+<td class="overall">60.1</td>
+</tr>
+<tr class="gain"><th scope="row">S2 gain over Qwen3.5-27B</th>
+<td>+13.1</td>
+<td>+52.6</td>
+<td>+13.9</td>
+<td>+1.2</td>
+<td>+3.0</td>
+<td>+2.0</td>
+<td class="overall">+16.6</td>
+</tr>
+<tr class="trained"><th scope="row">Maco-RL-3.8</th>
+<td>74.5</td>
+<td>55.2</td>
+<td>72.3</td>
+<td>79.0</td>
+<td>12.0</td>
+<td>54.2</td>
+<td class="overall">67.0</td>
+</tr>
+<tr class="gain"><th scope="row">Gain over Qwen3.8-27B</th>
+<td>+3.1</td>
+<td>+9.2</td>
+<td>+3.4</td>
+<td>+8.8</td>
+<td>+3.0</td>
+<td>+3.9</td>
+<td class="overall">+5.7</td>
+</tr>
+</tbody>
+</table>
+        </div>
+        <div class="table-notes">
+          <p><strong>Overall</strong> is the unweighted mean of Claw-Eval Pass³, FeatureBench Tests Passed, and Pass@1 on the other three benchmarks. FeatureBench uses the 1.1 fast split.</p>
+          <p><strong>Pass³</strong> requires success on all three attempts for a task. <strong>Tests Passed</strong> averages per-task target-test pass rates. S2 continues the Qwen3.5 S1 run. Maco-RL-3.8 starts from its own base model with all four task types.</p>
+          <p>Maco-RL-3.5 and Maco-RL-3.8 achieve reported Overall gains of <strong>+16.6 pp</strong> and <strong>+5.7 pp</strong> over their respective bases. Scores are percentages, rounded to one decimal place. <a href="./downloads/Maco-RL.pdf#page=23">Evaluation protocol</a>.</p>
+        </div>
+        <p class="table-notes">† Frontier-model Terminal-Bench 2.1 scores are from Artificial Analysis. ‡ Frontier-model SWE-bench Verified scores are from Vals AI, as cited in the paper. Other scores are the authors’ evaluations. FeatureBench Resolved reports fully solved tasks. Gain rows are in percentage points.</p>
+      </div>
+    </section>
+
+    <section class="section wrap" id="expansion" aria-labelledby="expansion-title">
+      <div class="expansion-grid">
+        <div class="expansion-copy" data-reveal>
+          <div class="section-heading">
+            <p class="eyebrow">Continual expansion</p>
+            <h2 id="expansion-title">Add instances. Add task types. Keep learning.</h2>
+            <p class="lead">Qwen3.5 Stage 1 jointly trains code repair, terminal operations, and office tasks. Stage 2 continues from this policy, expands the task pools, and adds feature development.</p>
+          </div>
+          <figure class="paper-figure expansion-figure">
+            <img src="./assets/figures/continual-expansion.png" alt="Continual mixed RL expands the number of instances within each task and introduces new task types in subsequent stages." loading="lazy" decoding="async" width="4657" height="1969">
+            <figcaption>S2 retains 11,086 earlier instances and adds 10,452 new ones, reaching 21,538 training instances.</figcaption>
+          </figure>
+        </div>
+        <figure class="scaling-figure" aria-labelledby="scaling-title" data-reveal="slow">
+          <figcaption id="scaling-title">Performance scales with task expansion.</figcaption>
+          <p class="scaling-metric">Overall score (%) across five benchmarks</p>
+          <div class="scaling-run" data-scaling-run="qwen35">
+            <h3>Qwen3.5-27B <span>Continual training</span></h3>
+            <ol class="stage-flow">
+              <li class="stage-base"><span class="stage-label">Base</span><strong class="stage-score">43.6</strong><span class="stage-caption">Before RL</span></li>
+              <li><span class="stage-label">Stage 1</span><strong class="stage-score">54.2</strong><span class="stage-caption">3 task types</span></li>
+              <li><span class="stage-label">Stage 2</span><strong class="stage-score">60.1</strong><span class="stage-caption">4 task types</span></li>
+            </ol>
+            <p class="scaling-note">Stage 2 adds feature development and expands the existing task pools.</p>
+          </div>
+          <div class="scaling-run" data-scaling-run="qwen38">
+            <h3>Qwen3.8-27B <span>Separate run</span></h3>
+            <div class="direct-flow">
+              <div class="stage-base"><span class="stage-label">Base</span><strong class="stage-score">61.4</strong></div>
+              <div class="scaling-transition"><span>4 task types</span><svg viewBox="0 0 100 12" aria-hidden="true"><path d="M1 6H95M89 1l7 5-7 5"></path></svg><span>20,875 instances</span></div>
+              <div><span class="stage-label">Maco-RL-3.8</span><strong class="stage-score">67.0</strong></div>
+            </div>
+            <p class="scaling-note">All four task types are available from the start.</p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="training-data" aria-labelledby="training-data-title">
+      <div class="wrap" data-reveal>
+        <div class="section-heading">
+          <p class="eyebrow">Data composition</p>
+          <h2 id="training-data-title">Training data across stages.</h2>
+        </div>
+        <div class="table-scroll expansion-table-wrap" tabindex="0" role="region" aria-label="Training instances by environment and stage, scroll horizontally on narrow screens">
+          <table class="expansion-table" aria-describedby="training-data-note">
+            <caption>Training instances by environment</caption>
+            <colgroup><col></colgroup>
+            <colgroup span="3"></colgroup>
+            <colgroup><col></colgroup>
+            <thead>
+              <tr><th scope="col" rowspan="2">Environment</th><th scope="colgroup" colspan="3">Qwen3.5-27B</th><th scope="col" class="separate-run">Qwen3.8-27B</th></tr>
+              <tr><th scope="col" class="numeric-heading" aria-label="Stage 1">S1</th><th scope="col" class="numeric-heading" aria-label="Stage 2 new instances">S2 added</th><th scope="col" class="numeric-heading pool-total" aria-label="Stage 2 total pool">S2 total</th><th scope="col" class="numeric-heading separate-run" aria-label="Independent single-stage run">Single stage</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Claw-Anything</th><td>3,800</td><td class="pool-added">+1,546</td><td class="pool-total">5,346</td><td class="separate-run">5,346</td></tr>
+              <tr><th scope="row">SWE</th><td>4,772</td><td class="pool-added">+3,013</td><td class="pool-total">7,785</td><td class="separate-run">4,773</td></tr>
+              <tr><th scope="row">TMax</th><td>2,514</td><td class="pool-added">+2,789</td><td class="pool-total">5,303</td><td class="separate-run">6,412</td></tr>
+              <tr><th scope="row">CodeWorld</th><td><span aria-label="Not included in Stage 1">—</span></td><td class="pool-added">+3,104</td><td class="pool-total">3,104</td><td class="separate-run">4,344</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td><strong>11,086</strong></td><td><strong>+10,452</strong></td><td class="pool-total"><strong>21,538</strong></td><td class="separate-run"><strong>20,875</strong></td></tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="table-notes" id="training-data-note">Counts are training instances retained after preprocessing. Qwen3.5 Stage 2 combines all Stage 1 instances with the new additions. Qwen3.8 uses its own four-environment pool from the start.</p>
+      </div>
+    </section>
+
+    <section class="section" id="efficiency" aria-labelledby="efficiency-title">
+      <div class="wrap" data-reveal>
+      <div class="section-heading">
+        <p class="eyebrow">Training efficiency</p>
+        <h2 id="efficiency-title">Higher performance at comparable compute cost.</h2>
+        <p class="lead">Across Claw-Eval, Terminal-Bench 2.1, and SWE-bench Verified, mixed-task RL reaches a higher best-so-far mean Pass@1 than three independently trained specialists at comparable compute cost.</p>
+      </div>
+      <div class="table-scroll cost-table-wrap" tabindex="0" role="region" aria-label="Accounted training costs">
+        <table class="cost-table">
+          <caption>Training cost and performance</caption>
+          <thead><tr><th scope="col">Training approach</th><th scope="col">Output tokens</th><th scope="col">Compute hours</th><th scope="col">Best-so-far mean Pass@1 (%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Three specialists, combined</th><td>1.821B</td><td>13,090.6</td><td>64.28</td></tr>
+            <tr class="trained"><th scope="row">Maco-RL</th><td>1.852B</td><td>12,572.4</td><td class="overall">68.41</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-notes">Costs cover the observed training window, shared initial screening, and restarted work. Output tokens exclude prompts and tool observations. The mixed model uses scores from one model state, while each specialist uses its best observed state within its budget. The paper reports a <strong>+4.14 pp</strong> gain. <a href="./downloads/Maco-RL.pdf#page=26">Read the cost analysis</a>.</p>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="method" aria-labelledby="method-title">
+      <div class="wrap" data-reveal>
+        <div class="section-heading">
+          <p class="eyebrow">Method</p>
+          <h2 id="method-title">Mixed-task learning, from sampling to updates.</h2>
+          <p class="lead">Asynchronous rollouts and mixed-task updates train one shared policy. Tri-Buffer Sampling balances exploration, consolidation, and retention as the task pools grow.</p>
+        </div>
+        <div class="method-grid">
+          <article class="method-column" aria-labelledby="async-title">
+            <div class="method-column-heading">
+              <h3 id="async-title">Async rollouts &amp; mixed updates</h3>
+              <p>Collect experience in parallel, then learn from all required task types in every policy update.</p>
+            </div>
+            <figure class="paper-figure">
+              <img src="./assets/figures/framework.png" alt="Maco-RL framework showing task sampling, parallel rollout workers, a shared rollout buffer, mixed-task updates, and weight synchronization." loading="lazy" decoding="async" width="5034" height="2286">
+              <figcaption>Parallel workers feed a shared buffer; the learner assembles batches using per-task quotas.</figcaption>
+            </figure>
+            <div class="method-details">
+              <p><strong>Generate experience in parallel.</strong> Per-environment slots control rollout concurrency. Allocating more slots to slower tasks helps meet batch quotas, while policy-version checks limit trajectory staleness.</p>
+              <p><strong>Learn jointly.</strong> Every update mixes task groups from the required environments, so the shared policy receives learning signals across task types.</p>
+            </div>
+          </article>
+          <article class="method-column" id="sampling" aria-labelledby="sampling-title">
+            <div class="method-column-heading">
+              <h3 id="sampling-title">Tri-Buffer Sampling</h3>
+              <p>Allocate rollout opportunities to unsolved instances, emerging capabilities, and tasks from earlier stages.</p>
+            </div>
+            <figure class="paper-figure">
+              <img src="./assets/figures/sampling.png" alt="Tri-Buffer Sampling. Unsolved instances enter Frontier, successful instances enter Reinforcement, and instances from earlier stages enter History." loading="lazy" decoding="async" width="4567" height="2248">
+              <figcaption>The first success moves an instance into Reinforcement; History receives fresh rollouts from the current policy.</figcaption>
+            </figure>
+            <dl class="buffer-list">
+              <div class="buffer frontier"><dt>Frontier <span>20%</span></dt><dd>Explore unsolved instances; repeated failures pause briefly before retrying.</dd></div>
+              <div class="buffer reinforcement"><dt>Reinforcement <span>60%</span></dt><dd>Prioritize low but nonzero success rates to consolidate emerging capabilities.</dd></div>
+              <div class="buffer history"><dt>History <span>20%</span></dt><dd>Revisit earlier-stage instances with fresh rollouts to retain prior capabilities.</dd></div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="analysis" aria-labelledby="analysis-title">
+      <div class="wrap">
+        <div class="section-heading" data-reveal>
+          <p class="eyebrow">Ablations</p>
+          <h2 id="analysis-title">Stability and sampling matter.</h2>
+          <p class="lead">Controlled comparisons examine the effects of mixed-task updates and the balance between exploring unsolved instances and reinforcing occasional successes.</p>
+        </div>
+        <article class="analysis-block" data-reveal>
+          <div class="analysis-copy"><h3>Mixed-task updates sustain training</h3><p>Starting from the same S1 checkpoint, alternating single-task updates lead to a collapse in Claw reward at step 25. Gradient mixing maintains stable reward over the observed interval.</p></div>
+          <figure class="paper-figure">
+            <img src="./assets/figures/stability.png" alt="Training reward and token entropy under mixed-task versus alternating single-task updates. The alternating run's Claw reward collapses at step 25." loading="lazy" decoding="async" width="2295" height="733">
+            <figcaption><span>Stage 2 comparison from the same initialization.</span></figcaption>
+          </figure>
+        </article>
+        <article class="analysis-block" data-reveal>
+          <div class="analysis-copy"><h3>Balance exploration and reinforcement</h3><p>At step 25, TBS reaches <strong>42.87%</strong> FeatureBench Tests Passed, compared with <strong>39.78%</strong> for uniform sampling. The gain is <strong>3.09 pp</strong>, with a task-paired 95% confidence interval of <strong>[−2.21, 8.51]</strong>.</p><p>Uniform sampling discovers 33 initially unsolved instances over the interval, versus 15 for TBS. TBS allocates more opportunities to consolidating emerging capabilities.</p></div>
+          <figure class="paper-figure">
+            <img src="./assets/figures/sampling-ablation.png" alt="FeatureBench performance with TBS and uniform sampling, alongside the growth in instances with at least one successful rollout under TBS." loading="lazy" decoding="async" width="2278" height="735">
+            <figcaption><span>The right panel shows cumulative solvable instances, including those solved during initial screening.</span></figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="example" aria-labelledby="example-title">
+      <div class="wrap" data-reveal>
+      <div class="section-heading">
+        <p class="eyebrow">An example</p>
+        <h2 id="example-title">Completing the Iceberg read–write path.</h2>
+        <p class="lead">Two Qwen3.8 validation trajectories on the same pandas task illustrate how behavior changes during training. The target suite contains six read tests and five write tests.</p>
+      </div>
+      <div class="case-comparison">
+        <article><p class="case-step">Step 20</p><h3><span>6 / 11</span> target tests passed</h3><p>The early trajectory implements the read interface. All five write tests fail.</p></article>
+        <article class="case-late"><p class="case-step">Step 180</p><h3><span>11 / 11</span> target tests passed</h3><p>The later trajectory connects <code>DataFrame.to_iceberg</code> to append and overwrite operations, completing the write path.</p></article>
+      </div>
+      <p class="table-notes">These paired trajectories show the same pandas Iceberg task at two training checkpoints. The later trajectory is on the left and the earlier trajectory is on the right.</p>
+      <details class="case-details">
+        <summary>Read the paired trajectory excerpts</summary>
+        <figure class="paper-figure">
+          <img src="./assets/figures/iceberg-case.png" alt="Original excerpts from the pandas Iceberg task, with checkpoint 180 on the left and checkpoint 20 on the right." loading="lazy" decoding="async" width="2340" height="3375">
+          <figcaption><span>Reasoning, actions, and observations excerpted in the paper.</span></figcaption>
+        </figure>
+      </details>
+      </div>
+    </section>
+
+    <section class="section citation-section" id="citation" aria-labelledby="citation-title">
+      <div class="wrap">
+        <div class="citation-heading">
+          <div><h2 class="eyebrow" id="citation-title">Citation</h2><p class="citation-prompt">If you find our work useful, please consider citing:</p></div>
+          <div class="citation-actions">
+            <button class="button" id="copy-citation" type="button" hidden>Copy BibTeX</button>
+            <a class="button" href="./downloads/citation.bib" download>Download .bib</a>
+          </div>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+        <pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@misc{zhang2026macorl,
+  title         = {{Maco-RL}: Scaling Agent Capabilities with Mixed-Task Reinforcement Learning},
+  author        = {Jiacheng Zhang and Qixing Zhou and Haiyang Wang and Qipeng Gu and Shuzhe Wu and Feiyang Pan and Lue Fan and Dandan Tu and Zhaoxiang Zhang},
+  year          = {2026},
+  eprint        = {2611.34703},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2611.34703}
+}</code></pre>
+        <div class="contact">
+          <h3>Contact</h3>
+          <p>If you have any questions, feel free to contact Jiacheng Zhang (<a href="mailto:zjcheng2022@gmail.com">zjcheng2022@gmail.com</a>) or Qixing Zhou (<a href="mailto:qixing.zhou@smail.nju.edu.cn">qixing.zhou@smail.nju.edu.cn</a>).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <a class="footer-name" href="#top">Maco-RL</a>
+    <p>Scaling Agent Capabilities with Mixed-Task Reinforcement Learning</p>
+    <div><a href="https://arxiv.org/abs/2611.34703">arxiv</a><a href="./downloads/Maco-RL.pdf">PDF</a><a href="https://github.com/LiberCoders/Maco-RL">GitHub</a><a lang="zh-CN" href="https://github.com/LiberCoders/Maco-RL/blob/main/docs/README_zh-CN.md">中文介绍</a></div>
+  </footer>
+</body>
+</html>
