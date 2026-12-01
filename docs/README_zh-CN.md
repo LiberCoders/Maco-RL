@@ -23,6 +23,10 @@ Feiyang Pan<sup>2</sup> · Lue Fan<sup>1,†</sup> · Dandan Tu<sup>2,†</sup> 
 </p>
 
 <p align="center">
+  <a href="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge-link?eval=51306"><img src="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge.svg?eval=51306&amp;live=1" alt="Papers with Code: Claw-Eval (General, Pass³) live leaderboard"></a>
+</p>
+
+<p align="center">
   <a href="#news">最新动态</a> · <a href="#results">实验结果</a> ·
   <a href="#efficiency">训练效率</a> · <a href="#method">方法概述</a> · <a href="#citation">引用</a>
 </p>
