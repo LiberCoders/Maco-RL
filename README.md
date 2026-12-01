@@ -19,11 +19,8 @@ Feiyang Pan<sup>2</sup> · Lue Fan<sup>1,†</sup> · Dandan Tu<sup>2,†</sup> 
   <a href="docs/downloads/Maco-RL.pdf"><img src="https://img.shields.io/badge/PDF-Download-blue.svg" alt="PDF: Download"></a>
   <a href="https://libercoders.github.io/Maco-RL/"><img src="https://img.shields.io/badge/Project-Page-802c44.svg" alt="Project Page"></a>
   <a href="https://creativecommons.org/licenses/by/4.0/" title="Paper licence as published on arXiv"><img src="https://img.shields.io/badge/Paper_licence-CC_BY_4.0-green.svg" alt="Paper licence: CC BY 4.0"></a><br>
+  <a href="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge-link?eval=51306"><img src="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge.svg?eval=51306&amp;live=1" alt="Papers with Code: Claw-Eval (General, Pass³) live leaderboard"></a><br>
   <strong>English</strong> · <a href="docs/README_zh-CN.md">简体中文</a>
-</p>
-
-<p align="center">
-  <a href="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge-link?eval=51306"><img src="https://paperswithcode.co/api/v1/papers/2611.34703/leaderboard-badge.svg?eval=51306&amp;live=1" alt="Papers with Code: Claw-Eval (General, Pass³) live leaderboard"></a>
 </p>
 
 <p align="center">
